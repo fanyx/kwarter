@@ -39,6 +39,9 @@ function verifyState(state, targets) {
             if (!isAlive(w) || w.fullScreen || w.minimized) {
                 continue;
             }
+            if (w.move === true || w.resize === true) {
+                continue;
+            }
             if (findStateContaining(w) !== state || state.slots.indexOf(w) === -1) {
                 continue;
             }
@@ -62,6 +65,9 @@ function applyState(state) {
         return;
     }
     if (!contains(workspace.desktops, state.desktop)) {
+        return;
+    }
+    if (state.slots.some((w) => w && (w.move === true || w.resize === true))) {
         return;
     }
 
