@@ -21,7 +21,7 @@ const SLOT_FRACTIONS = {
     ],
 };
 
-function slotRects(count, area, gap = GAP) {
+function slotRects(count, area, gap) {
     if (count === 1) {
         return [{ x: area.x, y: area.y, width: area.width, height: area.height }];
     }
@@ -96,15 +96,6 @@ function swapSlots(slots, a, b) {
     return copy;
 }
 
-function fitToMinSize(rect, minSize) {
-    return {
-        x: rect.x,
-        y: rect.y,
-        width: Math.max(rect.width, minSize.width),
-        height: Math.max(rect.height, minSize.height),
-    };
-}
-
 function rectsClose(a, b, tolerance) {
     return (
         Math.abs(a.x - b.x) <= tolerance &&
@@ -121,6 +112,5 @@ module.exports = {
     directionalTarget,
     chooseVictimIndex,
     swapSlots,
-    fitToMinSize,
     rectsClose,
 };

@@ -1,6 +1,6 @@
 "use strict";
 
-const { GAP, slotRects, fitToMinSize, rectsClose } = require("./layout");
+const { GAP, slotRects, rectsClose } = require("./layout");
 const {
     isAlive,
     windowId,
@@ -10,17 +10,13 @@ const {
 const { states, findStateContaining, pruneState } = require("./state");
 const { defer } = require("./timing");
 
-function maximizeModeOf(w) {
-    return typeof w.maximizeMode === "number" ? w.maximizeMode : null;
-}
-
 function setMaximizeIfNeeded(w, vertical, horizontal) {
     if (w.fullScreen) {
         return;
     }
 
     const desired = (vertical ? 1 : 0) | (horizontal ? 2 : 0);
-    const current = maximizeModeOf(w);
+    const current = typeof w.maximizeMode === "number" ? w.maximizeMode : null;
     if (current !== null && (current & 3) === desired) {
         return;
     }
@@ -120,7 +116,13 @@ function applyState(state) {
                 continue;
             }
             const minSize = w.minSize || { width: 0, height: 0 };
-            const rect = fitToMinSize(rects[i], minSize);
+            const slot = rects[i];
+            const rect = {
+                x: slot.x,
+                y: slot.y,
+                width: Math.max(slot.width, minSize.width),
+                height: Math.max(slot.height, minSize.height),
+            };
             w.frameGeometry = {
                 x: rect.x,
                 y: rect.y,
@@ -137,8 +139,5 @@ function applyState(state) {
 }
 
 module.exports = {
-    maximizeModeOf,
-    setMaximizeIfNeeded,
-    verifyState,
     applyState,
 };

@@ -191,11 +191,8 @@ module.exports = {
     findStateContaining,
     detachFromState,
     touch,
-    sameTilingContext,
-    chooseVictim,
     addToState,
     pruneState,
-    markAutoMinimized,
     markManualMinimized,
     isAutoMinimized,
 };

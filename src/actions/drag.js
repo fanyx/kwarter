@@ -14,21 +14,11 @@ const { defer } = require("../core/timing");
 let activeDrag = null;
 let pendingDrop = null;
 
-function dragIsResize(w) {
-    if (w.resize === true) {
-        return true;
-    }
-    if (w.move === true) {
-        return false;
-    }
-    return false;
-}
-
 function onInteractiveMoveResizeStarted(w) {
     if (activeDrag && !isAlive(activeDrag.window)) {
         activeDrag = null;
     }
-    activeDrag = { window: w, resizing: dragIsResize(w) };
+    activeDrag = { window: w, resizing: w.resize === true };
 }
 
 function onInteractiveMoveResizeFinished(w) {
@@ -48,11 +38,6 @@ function onInteractiveMoveResizeFinished(w) {
             }
         }
     });
-}
-
-function windowsAt(pos) {
-    const found = workspace.windowAt(pos, -1);
-    return found ? Array.from(found) : [];
 }
 
 function handleDrop(w, resizing) {
@@ -85,7 +70,8 @@ function handleDrop(w, resizing) {
         return;
     }
 
-    const windows = windowsAt(pos);
+    const found = workspace.windowAt(pos, -1);
+    const windows = found ? Array.from(found) : [];
     let target = null;
     for (const candidate of windows) {
         if (!candidate || candidate === w || !isAlive(candidate)) {
@@ -119,10 +105,7 @@ function isDragOwned(w) {
 }
 
 module.exports = {
-    dragIsResize,
     onInteractiveMoveResizeStarted,
     onInteractiveMoveResizeFinished,
-    windowsAt,
-    handleDrop,
     isDragOwned,
 };

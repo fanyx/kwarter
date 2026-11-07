@@ -18,7 +18,6 @@ const {
     contains,
 } = require("../core/windows");
 const {
-    connectedOutputs,
     connectedDockIds,
     warnedSignals,
 } = require("../core/registry");
@@ -84,11 +83,10 @@ function connectDockWindows() {
 }
 
 function connectOutputSignals(output) {
-    if (!output || connectedOutputs.has(output)) {
+    if (!output || outputHandlers.has(output)) {
         return;
     }
     const handler = () => onOutputGeometryChanged(output);
-    connectedOutputs.add(output);
     outputHandlers.set(output, handler);
     connectSignal(
         output.geometryChanged,
@@ -108,7 +106,6 @@ function disconnectOutputSignals(output) {
         output.geometryChanged.disconnect(handler);
     }
     outputHandlers.delete(output);
-    connectedOutputs.delete(output);
 }
 
 function moveWindowBetweenStates(w, oldState) {
@@ -214,7 +211,7 @@ function onCurrentActivityChanged() {
 }
 
 function onScreensChanged() {
-    for (const output of Array.from(connectedOutputs)) {
+    for (const output of Array.from(outputHandlers.keys())) {
         if (!contains(workspace.screens, output)) {
             disconnectOutputSignals(output);
         }
@@ -280,15 +277,12 @@ module.exports = {
     connectSignal,
     isDockWindow,
     connectDockSignals,
-    onDockGeometryChanged,
     connectDockWindows,
     connectOutputSignals,
-    moveWindowBetweenStates,
     onCurrentDesktopChanged,
     onDesktopListChanged,
     onCurrentActivityChanged,
     onScreensChanged,
-    onOutputGeometryChanged,
     onDesktopsChanged,
     onOutputChanged,
 };

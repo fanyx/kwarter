@@ -10,34 +10,19 @@ function registerShortcutLogged(title, text, sequence, callback) {
     }
 }
 
+const SWAPS = [
+    ["Swap Left", "Swap window left", "Meta+Left", -1, 0],
+    ["Swap Right", "Swap window right", "Meta+Right", 1, 0],
+    ["Swap Up", "Swap window up", "Meta+Up", 0, -1],
+    ["Swap Down", "Swap window down", "Meta+Down", 0, 1],
+];
+
 function registerAllShortcuts() {
-    registerShortcutLogged(
-        "Swap Left",
-        "Swap window left",
-        "Meta+Left",
-        () => swapDirection(-1, 0)
-    );
-    registerShortcutLogged(
-        "Swap Right",
-        "Swap window right",
-        "Meta+Right",
-        () => swapDirection(1, 0)
-    );
-    registerShortcutLogged(
-        "Swap Up",
-        "Swap window up",
-        "Meta+Up",
-        () => swapDirection(0, -1)
-    );
-    registerShortcutLogged(
-        "Swap Down",
-        "Swap window down",
-        "Meta+Down",
-        () => swapDirection(0, 1)
-    );
+    for (const [title, text, sequence, dx, dy] of SWAPS) {
+        registerShortcutLogged(title, text, sequence, () => swapDirection(dx, dy));
+    }
 }
 
 module.exports = {
-    registerShortcutLogged,
     registerAllShortcuts,
 };

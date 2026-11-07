@@ -161,12 +161,7 @@ function onMaximizedChanged(w) {
 setWindowConnector(connectWindowSignals);
 
 module.exports = {
-    connectWindowSignals,
     onWindowAdded,
     onWindowRemoved,
     onWindowActivated,
-    onActivitiesChanged,
-    onMinimizedChanged,
-    onFullScreenChanged,
-    onMaximizedChanged,
 };
