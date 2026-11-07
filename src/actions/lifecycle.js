@@ -6,6 +6,8 @@ const {
     addToState,
     detachFromState,
     touch,
+    markManualMinimized,
+    isAutoMinimized,
 } = require("../core/state");
 const {
     eligible,
@@ -70,6 +72,7 @@ function addWindow(w) {
     const state = stateFor(output, desktop);
 
     if (w.minimized) {
+        markManualMinimized(w);
         if (state.minimized.indexOf(w) === -1) {
             state.minimized.push(w);
         }
@@ -100,8 +103,20 @@ function removeWindow(w) {
     }
 
     let restored = null;
-    if (wasVisible && state.minimized.length > 0) {
-        restored = state.minimized.pop();
+    if (wasVisible) {
+        for (let i = state.minimized.length - 1; i >= 0; i--) {
+            const candidate = state.minimized[i];
+            if (!isAutoMinimized(candidate)) {
+                continue;
+            }
+            restored = candidate;
+            state.minimized.splice(i, 1);
+            break;
+        }
+    }
+
+    if (restored) {
+        markManualMinimized(restored);
         restored.minimized = false;
         state.slots.splice(index, 0, restored);
         touch(state, restored);

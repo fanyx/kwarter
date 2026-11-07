@@ -3,7 +3,8 @@
 Automatic quarter tiling for KWin 6. Kwarter keeps up to four normal application windows
 tiled on each screen. Opening an additional window minimizes the least recently used
 window and puts it on a stack. When a slot opens up again due closing a window or moving
-it off to another screen, Kwarter automatically resumes previously minimized windows.
+it off to another screen, Kwarter automatically resumes windows it minimized itself.
+Manually minimized windows stay minimized until you restore them.
 
 The runtime that KWin loads is the single generated file `contents/code/main.js`.
 Its source lives in focused CommonJS modules under `src/`, and `tools/build.js` bundles
@@ -102,8 +103,9 @@ maximized state has no gap.
 - **Additional window:** when four tiled windows are visible and another eligible window
     opens, the least recently focused visible window is minimized. The new window takes
     the freed slot, so the other three do not move.
-- **Close a visible window:** the most recently minimized window is restored into the
-    freed slot and activated.
+- **Close a visible window:** the most recently overflow-minimized window is restored into
+    the freed slot and activated. Manually minimized windows are never restored
+    automatically.
 - **Close with an empty restore stack:** the remaining windows compact to the next
     lower layout.
 - **Manual minimize:** the window moves to the restore stack and the visible windows

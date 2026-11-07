@@ -5,6 +5,7 @@ const {
     detachFromState,
     touch,
     addToState,
+    markManualMinimized,
 } = require("../core/state");
 const {
     windowId,
@@ -110,16 +111,13 @@ function onMinimizedChanged(w) {
     if (!state) {
         return;
     }
-    if (state.applying) {
-        scheduleApply(state);
-        return;
-    }
 
     if (w.minimized) {
         if (state.slots.indexOf(w) === -1) {
             return;
         }
         detachFromState(state, w);
+        markManualMinimized(w);
         if (state.minimized.indexOf(w) === -1) {
             state.minimized.push(w);
         }
@@ -131,6 +129,7 @@ function onMinimizedChanged(w) {
         return;
     }
     detachFromState(state, w);
+    markManualMinimized(w);
     addToState(state, w);
     scheduleApply(state);
 }

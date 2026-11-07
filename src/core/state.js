@@ -15,6 +15,19 @@ const { connectedWindowIds } = require("./registry");
 const { scheduleApply } = require("./schedule");
 
 const states = {};
+const autoMinimized = new WeakSet();
+
+function markAutoMinimized(w) {
+    autoMinimized.add(w);
+}
+
+function markManualMinimized(w) {
+    autoMinimized.delete(w);
+}
+
+function isAutoMinimized(w) {
+    return autoMinimized.has(w);
+}
 
 function stateFor(output, desktop) {
     const key = stateKey(output, desktop);
@@ -128,6 +141,7 @@ function addToState(state, w) {
     }
 
     detachFromState(state, victim);
+    markAutoMinimized(victim);
     victim.minimized = true;
     state.minimized.push(victim);
 
@@ -136,8 +150,21 @@ function addToState(state, w) {
 }
 
 function pruneState(state) {
-    const slots = state.slots.filter((w) => isAlive(w) && eligible(w));
+    const slots = [];
     const minimized = state.minimized.filter((w) => isAlive(w) && eligible(w));
+
+    for (const w of state.slots) {
+        if (!isAlive(w) || !eligible(w)) {
+            continue;
+        }
+        if (w.minimized) {
+            if (minimized.indexOf(w) === -1) {
+                minimized.push(w);
+            }
+            continue;
+        }
+        slots.push(w);
+    }
 
     for (const w of state.slots.concat(state.minimized)) {
         if (
@@ -168,4 +195,7 @@ module.exports = {
     chooseVictim,
     addToState,
     pruneState,
+    markAutoMinimized,
+    markManualMinimized,
+    isAutoMinimized,
 };

@@ -36,7 +36,7 @@ function verifyState(state, targets) {
     defer(() => {
         for (const target of targets) {
             const w = target.w;
-            if (!isAlive(w) || w.fullScreen) {
+            if (!isAlive(w) || w.fullScreen || w.minimized) {
                 continue;
             }
             if (findStateContaining(w) !== state || state.slots.indexOf(w) === -1) {
@@ -86,14 +86,14 @@ function applyState(state) {
 
         if (n === 1) {
             const only = slots[0];
-            if (only && detachNativeTile(only)) {
+            if (only && !only.minimized && detachNativeTile(only)) {
                 setMaximizeIfNeeded(only, true, true);
             }
             return;
         }
 
         for (const w of slots) {
-            if (!w || w.fullScreen) {
+            if (!w || w.fullScreen || w.minimized) {
                 continue;
             }
             if (!detachNativeTile(w)) {
@@ -107,7 +107,7 @@ function applyState(state) {
 
         for (let i = 0; i < n; i++) {
             const w = slots[i];
-            if (!w || w.fullScreen) {
+            if (!w || w.fullScreen || w.minimized) {
                 continue;
             }
             if (!detachNativeTile(w)) {
