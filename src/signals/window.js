@@ -14,6 +14,7 @@ const {
     windowOnActivity,
 } = require("../core/windows");
 const { connectedWindowIds } = require("../core/registry");
+const { reconcileGeometry } = require("../core/apply");
 const { scheduleApply } = require("../core/schedule");
 const { defer } = require("../core/timing");
 const {
@@ -44,6 +45,11 @@ function connectWindowSignals(w) {
     connectSignal(w.minimizedChanged, () => onMinimizedChanged(w), "window.minimizedChanged");
     connectSignal(w.fullScreenChanged, () => onFullScreenChanged(w), "window.fullScreenChanged");
     connectSignal(w.maximizedChanged, () => onMaximizedChanged(w), "window.maximizedChanged");
+    connectSignal(
+        w.frameGeometryChanged,
+        () => reconcileGeometry(w),
+        "window.frameGeometryChanged"
+    );
     connectSignal(
         w.interactiveMoveResizeStarted,
         () => onInteractiveMoveResizeStarted(w),

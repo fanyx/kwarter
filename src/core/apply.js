@@ -8,6 +8,7 @@ const {
     contains,
 } = require("./windows");
 const { states, findStateContaining, pruneState } = require("./state");
+const { scheduleApply } = require("./schedule");
 const { defer } = require("./timing");
 
 function setMaximizeIfNeeded(w, vertical, horizontal) {
@@ -51,6 +52,45 @@ function verifyState(state, targets) {
             }
         }
     });
+}
+
+function expectedSlotRect(state, w) {
+    const index = state.slots.indexOf(w);
+    if (index === -1 || state.slots.length < 2) {
+        return null;
+    }
+    const area = workspace.clientArea(KWin.MaximizeArea, state.output, state.desktop);
+    if (!area || area.width <= 0 || area.height <= 0) {
+        return null;
+    }
+    const slot = slotRects(state.slots.length, area, GAP)[index];
+    if (!slot) {
+        return null;
+    }
+    const minSize = w.minSize || { width: 0, height: 0 };
+    return {
+        x: slot.x,
+        y: slot.y,
+        width: Math.max(slot.width, minSize.width),
+        height: Math.max(slot.height, minSize.height),
+    };
+}
+
+function reconcileGeometry(w) {
+    if (!isAlive(w) || w.move === true || w.resize === true) {
+        return;
+    }
+    if (w.fullScreen || w.minimized) {
+        return;
+    }
+    const state = findStateContaining(w);
+    if (!state || state.applying || state.slots.indexOf(w) === -1) {
+        return;
+    }
+    const rect = expectedSlotRect(state, w);
+    if (rect && !rectsClose(w.frameGeometry, rect, 1)) {
+        scheduleApply(state);
+    }
 }
 
 function applyState(state) {
@@ -140,4 +180,5 @@ function applyState(state) {
 
 module.exports = {
     applyState,
+    reconcileGeometry,
 };
